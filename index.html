@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoSpark Innovations | Internal Hub</title>
+<style>
+:root{--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#243650;--text:#e8f1fb;--muted:#91a4bd;--green:#39d3a2;--blue:#63a9ff;--red:#ff7385}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#12304a 0,transparent 35%),var(--bg);color:var(--text);font:15px Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:28px 20px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--green),var(--blue));display:grid;place-items:center;color:#071522;font-weight:900;font-size:20px}.brand h1{font-size:19px;margin:0}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px;letter-spacing:1px}.pill{border:1px solid var(--line);border-radius:30px;padding:8px 13px;color:var(--muted);font-size:12px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:30px 0 22px}.eyebrow{color:var(--green);text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:700}.hero h2{font-size:clamp(26px,4vw,38px);margin:10px 0}.hero p{color:var(--muted);margin:0;max-width:650px;line-height:1.6}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,.section,.login{background:linear-gradient(160deg,var(--panel),#0d1929);border:1px solid var(--line);border-radius:18px;padding:20px}.card small{color:var(--muted)}.num{font-size:30px;font-weight:750;margin-top:12px}.green{color:var(--green)}.blue{color:var(--blue)}
+.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:18px}.section h3{margin:0 0 16px;font-size:16px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #1d2d43}.row:last-child{border-bottom:0}.row span{color:var(--muted);font-size:12px}.tag{font-size:11px;border-radius:20px;padding:5px 9px;background:#153b35;color:var(--green)}.tag.warn{background:#3b2d1d;color:#ffc16b}
+input,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 13px;background:#0a1524;color:var(--text)}button{cursor:pointer;background:var(--green);color:#052018;border:0;font-weight:700}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.login{max-width:420px;margin:70px auto}.login h2{margin-top:0}.login input{width:100%;margin:7px 0}.login button{width:100%;margin-top:12px}.notice{color:var(--muted);font-size:12px;line-height:1.6}.hidden{display:none}.search{width:100%;margin-bottom:12px}.error{color:var(--red);font-size:13px;margin-top:10px}.footer{color:var(--muted);font-size:12px;text-align:center;margin:25px 0}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.hero{align-items:start;flex-direction:column}}@media(max-width:480px){.cards{grid-template-columns:1fr 1fr}.wrap{padding:18px 12px}.card,.section{padding:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><div class="logo">E</div><div><h1>EcoSpark Innovations</h1><p>INTERNAL RESOURCE HUB</p></div></div><div class="pill">● Internal workspace</div></header>
+<section id="loginView" class="login"><div class="eyebrow">Secure access</div><h2>Welcome to EcoSpark Hub</h2><p class="notice">Sign in to manage equipment, shared files, announcements and team activity.</p><form id="loginForm"><input id="username" placeholder="Username" autocomplete="username" required><input id="password" type="password" placeholder="Password" autocomplete="current-password" required><button type="submit">Sign in →</button></form><div id="loginError" class="error"></div><p class="notice">Login requires the EcoSpark Flask server to be running.</p></section>
+<main id="appView" class="hidden">
+<section class="hero"><div><div class="eyebrow">Workspace overview</div><h2>Good to see you, <span id="userName">team</span>.</h2><p>One organized space for equipment, documents, team updates and daily operations.</p></div><button class="secondary" id="logoutBtn">Sign out</button></section>
+<div class="cards"><div class="card"><small>Total equipment</small><div class="num" id="total">—</div></div><div class="card"><small>Currently borrowed</small><div class="num blue" id="inUse">—</div></div><div class="card"><small>Needs attention</small><div class="num" id="overdue">—</div></div><div class="card"><small>Shared files</small><div class="num green" id="files">—</div></div></div>
+<div class="layout"><section class="section"><h3>Equipment inventory</h3><input id="itemSearch" class="search" placeholder="Search equipment…"><div id="items"><p class="notice">Loading inventory…</p></div></section><section class="section"><h3>Announcements</h3><div id="announcements"><p class="notice">Loading updates…</p></div><h3 style="margin-top:24px">Due soon</h3><div id="due"><p class="notice">Loading…</p></div></section></div>
+</main><div class="footer">EcoSpark Innovations · Internal Hub · Secure team workspace</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+async function api(path,opts={}){const r=await fetch(path,{credentials:'same-origin',...opts});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||'Request failed');return d}
+function showApp(user){$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userName').textContent=user.name||user.username;loadDashboard()}
+function row(title,sub,right=''){return `<div class="row"><div><b>${title}</b><br><span>${sub||''}</span></div>${right}</div>`}
+async function loadDashboard(){try{const d=await api('/api/dashboard');$('total').textContent=d.stats.total;$('inUse').textContent=d.stats.in_use;$('overdue').textContent=d.stats.overdue;$('files').textContent=d.stats.files;$('announcements').innerHTML=d.announcements.map(a=>row(a.title,a.body,a.pinned?'<span class="tag">Pinned</span>':'')).join('')||'<p class="notice">No announcements yet.</p>';$('due').innerHTML=d.due_soon.map(x=>row(x.item,x.user+' · '+x.due_at,x.overdue?'<span class="tag warn">Overdue</span>':'<span class="tag">Due soon</span>')).join('')||'<p class="notice">Nothing due soon.</p>';loadItems()}catch(e){$('items').innerHTML='<p class="error">'+e.message+'</p>'}}
+async function loadItems(){try{const d=await api('/api/items?search='+encodeURIComponent($('itemSearch').value));$('items').innerHTML=d.items.map(i=>row(i.name,i.category+' · '+i.description,`<span class="tag ${i.status==='Available'?'':'warn'}">${i.status}</span>`)).join('')||'<p class="notice">No equipment found.</p>'}catch(e){$('items').innerHTML='<p class="error">'+e.message+'</p>'}}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';try{const d=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value})});showApp(d.user)}catch(err){$('loginError').textContent=err.message}});
+$('logoutBtn').onclick=async()=>{try{await api('/api/logout',{method:'POST'})}finally{$('appView').classList.add('hidden');$('loginView').classList.remove('hidden')}};
+$('itemSearch').addEventListener('input',loadItems);
+api('/api/me').then(d=>{if(d.user)showApp(d.user)}).catch(()=>{});
+</script>
+</body>
+</html>
